@@ -5,8 +5,10 @@ namespace Domain.Books;
 public sealed class Book
 {
     private readonly List<BookCategory> _categories = [];
+    private readonly List<BookImage> _images = [];
 
     public IReadOnlyCollection<BookCategory> Categories => _categories.AsReadOnly();
+    public IReadOnlyCollection<BookImage> Images => _images.AsReadOnly();
     public BookId Id { get; private set; } = BookId.Empty();
     public string Title { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
@@ -42,5 +44,12 @@ public sealed class Book
         {
             _categories.Add(BookCategory.New(Id, categoryId));
         }
+    }
+
+    public BookImage AddImage(string originalName)
+    {
+        var image = BookImage.New(originalName, Id);
+        _images.Add(image);
+        return image;
     }
 }
