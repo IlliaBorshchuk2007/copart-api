@@ -1,7 +1,12 @@
+using Domain.Categories;
+
 namespace Domain.Books;
 
 public sealed class Book
 {
+    private readonly List<BookCategory> _categories = [];
+
+    public IReadOnlyCollection<BookCategory> Categories => _categories.AsReadOnly();
     public BookId Id { get; private set; } = BookId.Empty();
     public string Title { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
@@ -26,5 +31,16 @@ public sealed class Book
         Description = description;
         Attributes = attributes;
         UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void SyncCategories(IEnumerable<CategoryId> categoryIds)
+    {
+        var desiredIds = categoryIds.ToHashSet();
+        _categories.RemoveAll(link => !desiredIds.Contains(link.CategoryId));
+        var existingIds = _categories.Select(link => link.CategoryId).ToHashSet();
+        foreach (var categoryId in desiredIds.Except(existingIds))
+        {
+            _categories.Add(BookCategory.New(Id, categoryId));
+        }
     }
 }
