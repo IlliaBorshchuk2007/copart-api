@@ -1,7 +1,7 @@
 using Application.Abstractions;
 using Microsoft.EntityFrameworkCore.Storage;
 namespace Infrastructure.Persistence;
-public sealed class UnitOfWork(LibraryDbContext db) : IUnitOfWork
+public sealed class UnitOfWork(CopartDbContext db) : IUnitOfWork
 {
     public Task<int> SaveChangesAsync(CancellationToken ct = default) => db.SaveChangesAsync(ct);
     public async Task<ITransaction> BeginTransactionAsync(CancellationToken ct = default) =>

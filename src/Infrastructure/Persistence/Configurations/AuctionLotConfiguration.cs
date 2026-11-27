@@ -1,11 +1,11 @@
-using Domain.Books;
-using Domain.Categories;
+using Domain.AuctionLots;
+using Domain.VehicleCategories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Infrastructure.Persistence.Configurations;
-public sealed class BookConfiguration : IEntityTypeConfiguration<Book>
+public sealed class AuctionLotConfiguration : IEntityTypeConfiguration<AuctionLot>
 {
-    public void Configure(EntityTypeBuilder<Book> builder)
+    public void Configure(EntityTypeBuilder<AuctionLot> builder)
     {
         builder.HasKey(x => x.Id);
 builder.Property(x => x.Id).ValueGeneratedNever();

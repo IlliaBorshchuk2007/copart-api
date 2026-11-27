@@ -1,5 +1,5 @@
 using Application.Abstractions;
-using Domain.Books;
+using Domain.AuctionLots;
 using Microsoft.Extensions.Logging;
 namespace Infrastructure.Services;
 // Deliberately nonpersistent development stubs; replace in production.
@@ -13,10 +13,10 @@ public sealed class StubFileStorage(ILogger<StubFileStorage> logger) : IFileStor
 }
 public sealed class StubEmailSendingService(ILogger<StubEmailSendingService> logger) : IEmailSendingService
 {
-    public Task SendBookCreatedAsync(BookId bookId, CancellationToken ct = default)
+    public Task SendLotCreatedAsync(AuctionLotId bookId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        logger.LogInformation("Notification stub: book {BookId} created", bookId.Value);
+        logger.LogInformation("Notification stub: book {AuctionLotId} created", bookId.Value);
         return Task.CompletedTask;
     }
 }

@@ -1,10 +1,10 @@
-using Domain.Books;
-using Domain.Categories;
+using Domain.AuctionLots;
+using Domain.VehicleCategories;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Persistence;
-public sealed class BookIdConverter() : ValueConverter<BookId, Guid>(id => id.Value, value => new BookId(value));
-public sealed class CategoryIdConverter() : ValueConverter<CategoryId, Guid>(id => id.Value, value => new CategoryId(value));
-public sealed class BookImageIdConverter() : ValueConverter<BookImageId, Guid>(id => id.Value, value => new BookImageId(value));
+public sealed class AuctionLotIdConverter() : ValueConverter<AuctionLotId, Guid>(id => id.Value, value => new AuctionLotId(value));
+public sealed class VehicleCategoryIdConverter() : ValueConverter<VehicleCategoryId, Guid>(id => id.Value, value => new VehicleCategoryId(value));
+public sealed class LotImageIdConverter() : ValueConverter<LotImageId, Guid>(id => id.Value, value => new LotImageId(value));
 public sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
     value => value.Kind == DateTimeKind.Local ? value.ToUniversalTime() : DateTime.SpecifyKind(value, DateTimeKind.Utc),
     value => DateTime.SpecifyKind(value, DateTimeKind.Utc));

@@ -1,6 +1,6 @@
-using Domain.Books;
+using Domain.AuctionLots;
 namespace Application.Abstractions;
 public interface IEmailSendingService
 {
-    Task SendBookCreatedAsync(BookId bookId, CancellationToken ct = default);
+    Task SendLotCreatedAsync(AuctionLotId bookId, CancellationToken ct = default);
 }
