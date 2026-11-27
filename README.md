@@ -5,14 +5,15 @@
 
 ## Стан реалізації
 
-Реалізовано **етап 1: каркас і Domain**. API запускається, але бізнес-ендпоїнтів
-поки немає, тому запити повертають 404. База даних ще не підключена.
+Реалізовано **етапи 1–2: каркас, Domain, Infrastructure та БД**. API запускається,
+автоматично застосовує міграції PostgreSQL, але бізнес-ендпоїнтів поки немає,
+тому запити повертають 404.
 Тестові проєкти поки є каркасом, тестових сценаріїв немає.
 
 Наступні етапи виконуються лише після окремої команди:
 
 1. Каркас і Domain: реалізовано.
-2. Infrastructure, контракти Application, EF Core, міграції та PostgreSQL.
+2. Infrastructure, контракти Application, EF Core, міграції та PostgreSQL: реалізовано.
 3. Команди, валідація, транзакції, контролери, DTO, OpenAPI UI, CORS.
 4. Інтеграційні тести з Testcontainers та фінальне оформлення.
 
@@ -37,7 +38,7 @@
 Колекції доступні лише для читання. Нові сутності отримують `CreatedAt` у UTC,
 а нова книга має `UpdatedAt = null`.
 
-Унікальність `Title`/`Name`, FK, каскади та JSONB будуть налаштовані в етапі 2.
+Унікальність `Title`/`Name`, FK, каскади та JSONB налаштовані в етапі 2.
 Перевірка довжин, обов'язкових значень і порожніх Guid через FluentValidation
 буде додана в етапі 3. Наразі фабрики очікують коректні вхідні дані.
 
@@ -68,6 +69,8 @@ Domain не містить DI-реєстрації: у ньому немає с�
 
 ```powershell
 dotnet build Library.sln -m:1
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+docker compose up -d --wait postgres
 dotnet run --project src/Api -- --urls http://localhost:5080
 ```
 
@@ -89,7 +92,8 @@ Compose запускає PostgreSQL 17 на `127.0.0.1:5432`, зберігає �
 в `compose.yaml` і відповідний порт у рядку підключення.
 
 Параметри `library` / `library_dev_only` є лише відкритими локальними dev-значеннями.
-Після підключення EF Core в етапі 2 рядок можна передати через конфігурацію:
+У Development рядок міститься в `src/Api/appsettings.Development.json`.
+Для іншого середовища або іншої БД передайте його через конфігурацію:
 
 ```powershell
 $env:ConnectionStrings__Database = 'Host=localhost;Port=5432;Database=library;Username=library;Password=library_dev_only'
@@ -103,9 +107,9 @@ docker compose down
 
 ## План бібліотек і тестів
 
-На відповідних етапах будуть додані MediatR **12.x**, FluentValidation,
-LanguageExt.Core (`Option`, `Either`), Npgsql EF Core,
-EFCore.NamingConventions, OpenAPI з UI, xUnit,
+Уже додані LanguageExt.Core, Npgsql EF Core та EFCore.NamingConventions.
+На наступних етапах будуть додані MediatR **12.x**, FluentValidation,
+OpenAPI з UI, xUnit,
 Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql та Shouldly.
 
 В етапі 4 інтеграційні тести запускатимуть власний PostgreSQL-контейнер;
@@ -116,6 +120,35 @@ dotnet test Library.sln -m:1
 ```
 
 До етапу 4 ця команда не підтверджує поведінку API, оскільки тестів ще немає.
+
+## Persistence: етап 2
+
+`LibraryDbContext` реєструє окремі конфігурації через `ApplyConfigurationsFromAssembly`.
+Таблиці й колонки мають snake_case; типізовані Id перетворюються на UUID.
+DateTime з Kind.Local конвертується в UTC, Unspecified інтерпретується як UTC;
+після читання Kind завжди UTC, nullable UpdatedAt підтримується автоматично.
+`BookAttributes` зберігається через `OwnsOne(...).ToJson("attributes")` в jsonb.
+Видалення книги каскадно видаляє її зв'язки та зображення; видалення категорії,
+що використовується, блокується FK з Restrict.
+
+Репозиторії відстежують зміни; query-сервіси використовують AsNoTracking.
+Одиночні пошуки повертають Option. `IUnitOfWork` зберігає зміни та відкриває
+транзакцію; commit/rollback залежно від Either буде реалізовано в обробнику
+оновлення на етапі 3. Помилки Book/Category визначено в Application.
+
+`StubFileStorage` читає потік і відкидає байти; `StubEmailSendingService`
+лише записує подію в лог. Це навмисні заглушки, не реальне сховище чи пошта.
+
+Міграція `Initial` і snapshot закомічені. На старті API викликає MigrateAsync;
+якщо БД недоступна, запуск завершується помилкою. Повторний запуск не створює
+таблиці повторно. Для роботи CLI встановіть dotnet-ef 10.0.12 та передайте
+ConnectionStrings__Database (навіть для генерації міграції):
+
+```powershell
+dotnet tool install --global dotnet-ef --version 10.0.12
+dotnet ef migrations list --project src/Infrastructure
+dotnet ef database update --project src/Infrastructure
+```
 
 ## Git
 
