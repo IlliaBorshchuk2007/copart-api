@@ -9,6 +9,7 @@ builder.Services
     .AddApiServices();
 
 var app = builder.Build();
+await app.Services.ApplyDatabaseMigrationsAsync();
 app.MapControllers();
 app.Run();
 
