@@ -1,6 +1,6 @@
-# Library API
+# Copart Auction API
 
-Навчальний фінальний проєкт: REST API каталогу бібліотеки на ASP.NET Core (.NET 10),
+Навчальний фінальний проєкт: REST API каталогу автомобільних лотів у тематиці Copart на ASP.NET Core (.NET 10),
 контролери та Clean Architecture.
 
 ## Стан реалізації
@@ -19,24 +19,24 @@
 
 ## Тема й мапінг ролей
 
-| Роль специфікації | Модель бібліотеки | Поля й призначення |
+| Роль специфікації | Модель Copart | Поля й призначення |
 | --- | --- | --- |
-| Main | `Book` | `BookId`, `Title`, `Description`, `CreatedAt`, nullable `UpdatedAt`, `Attributes` |
-| Group | `Category` | `CategoryId`, `Name`, `CreatedAt` |
-| Link | `BookCategory` | Складений ключ `CategoryId + BookId`, без окремого surrogate Id |
-| Attachment | `BookImage` | `BookImageId`, `OriginalName`, `BookId` |
-| Attributes | `BookAttributes` | Nullable `Author`, `Isbn`, `PublicationYear` |
+| Main | `AuctionLot` | `AuctionLotId`, `Title`, `Description`, `CreatedAt`, nullable `UpdatedAt`, `Attributes` |
+| Group | `VehicleCategory` | `VehicleCategoryId`, `Name`, `CreatedAt` |
+| Link | `LotCategory` | Складений ключ `VehicleCategoryId + AuctionLotId`, без окремого surrogate Id |
+| Attachment | `LotImage` | `LotImageId`, `OriginalName`, `AuctionLotId` |
+| Attributes | `VehicleAttributes` | Nullable `Make`, `Model`, `Year`, `Mileage` |
 
 Кожен простий ідентифікатор є `sealed record` над `Guid` з фабриками `New()` і
 `Empty()`. Link використовує два типізовані зовнішні ключі, а не четвертий Guid.
 Сутності мають приватні конструктори, фабрики `New(...)` і приватні setters.
 Атрибути мають value equality та фабрику `Empty()`.
 
-`Book.UpdateDetails(...)` змінює дані й установлює `UpdatedAt` у UTC.
+`AuctionLot.UpdateDetails(...)` змінює дані й установлює `UpdatedAt` у UTC.
 `SyncCategories(...)` зберігає потрібні зв'язки, видаляє зайві й додає нові без
-дублікатів; `AddImage(...)` додає зображення з Id поточної книги.
+дублікатів; `AddImage(...)` додає зображення з Id поточного лота.
 Колекції доступні лише для читання. Нові сутності отримують `CreatedAt` у UTC,
-а нова книга має `UpdatedAt = null`.
+а новий лот має `UpdatedAt = null`.
 
 Унікальність `Title`/`Name`, FK, каскади та JSONB налаштовані в етапі 2.
 Перевірка довжин, обов'язкових значень і порожніх Guid через FluentValidation
@@ -68,14 +68,14 @@ Domain не містить DI-реєстрації: у ньому немає с�
 Команди виконувати з папки цього README:
 
 ```powershell
-dotnet build Library.sln -m:1
+dotnet build Copart.sln -m:1
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 docker compose up -d --wait postgres
 dotnet run --project src/Api -- --urls http://localhost:5080
 ```
 
 Зараз на `http://localhost:5080` працює лише хост ASP.NET Core. Контролери з
-маршрутами `/categories`, `/books` і `/books/{id}/images` з'являться в етапі 3.
+маршрутами `/vehicle-categories`, `/lots` і `/lots/{id}/images` з'являться в етапі 3.
 OpenAPI UI буде доступний лише в Development.
 
 ## Локальний PostgreSQL
@@ -116,25 +116,25 @@ Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql та Shouldly.
 локальна БД з Compose їм не потрібна. Команда після реалізації тестів:
 
 ```powershell
-dotnet test Library.sln -m:1
+dotnet test Copart.sln -m:1
 ```
 
 До етапу 4 ця команда не підтверджує поведінку API, оскільки тестів ще немає.
 
 ## Persistence: етап 2
 
-`LibraryDbContext` реєструє окремі конфігурації через `ApplyConfigurationsFromAssembly`.
+`CopartDbContext` реєструє окремі конфігурації через `ApplyConfigurationsFromAssembly`.
 Таблиці й колонки мають snake_case; типізовані Id перетворюються на UUID.
 DateTime з Kind.Local конвертується в UTC, Unspecified інтерпретується як UTC;
 після читання Kind завжди UTC, nullable UpdatedAt підтримується автоматично.
-`BookAttributes` зберігається через `OwnsOne(...).ToJson("attributes")` в jsonb.
-Видалення книги каскадно видаляє її зв'язки та зображення; видалення категорії,
+`VehicleAttributes` зберігається через `OwnsOne(...).ToJson("attributes")` в jsonb.
+Видалення лота каскадно видаляє її зв'язки та зображення; видалення категорії,
 що використовується, блокується FK з Restrict.
 
 Репозиторії відстежують зміни; query-сервіси використовують AsNoTracking.
 Одиночні пошуки повертають Option. `IUnitOfWork` зберігає зміни та відкриває
 транзакцію; commit/rollback залежно від Either буде реалізовано в обробнику
-оновлення на етапі 3. Помилки Book/Category визначено в Application.
+оновлення на етапі 3. Помилки AuctionLot/VehicleCategory визначено в Application.
 
 `StubFileStorage` читає потік і відкидає байти; `StubEmailSendingService`
 лише записує подію в лог. Це навмисні заглушки, не реальне сховище чи пошта.
@@ -157,3 +157,23 @@ dotnet ef database update --project src/Infrastructure
 Історія не переписується. Публікація етапу потребує доступної авторизації GitHub.
 Реальні паролі й токени не зберігати в репозиторії; `.env` та локальні
 `appsettings.*.Local.json` виключені з Git.
+
+## Адаптація під Copart
+
+Це навчальний каталог автомобільного аукціону: лот описує автомобіль,
+категорія — його групу (наприклад, SUV, Sedan, Truck), а зображення — фото авто.
+Приклад Title: `2021 Toyota Camry - lot 123456`; номер у заголовку дозволяє
+розрізняти автомобілі однієї моделі за вимогою унікальності Title.
+Характеристики: Make (марка), Model (модель), Year (рік), Mileage (пробіг у км).
+Усі чотири поля nullable; Empty() створює порожній набір характеристик.
+Ставки, платежі та інтеграція із зовнішнім сервісом Copart не входять до етапів 1–2.
+
+Міграція `AdaptToCopart` перейменовує таблиці та ключі без видалення записів.
+Стара `Initial` залишається в історії; чиста БД послідовно застосовує обидві.
+Старі бібліотечні JSON-поля збережено як є: вони не перетворюються на вигадані
+марку чи модель авто. Нові властивості таких записів читаються як null.
+Після оновлення атрибутів лота EF записує автомобільні характеристики.
+
+Назву локальної папки `library-final`, dev-БД, користувача та Docker volume
+залишено для сумісності з уже створеним оточенням; тема коду й solution — Copart.
+Етапи 3–4 ще не виконані.
