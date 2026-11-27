@@ -11,9 +11,9 @@ public sealed class LotCategory
 
     private LotCategory() { }
 
-    public static LotCategory New(AuctionLotId bookId, VehicleCategoryId categoryId) => new()
+    public static LotCategory New(AuctionLotId lotId, VehicleCategoryId categoryId) => new()
     {
-        AuctionLotId = bookId,
+        AuctionLotId = lotId,
         VehicleCategoryId = categoryId
     };
 }

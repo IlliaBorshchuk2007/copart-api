@@ -13,10 +13,10 @@ public sealed class StubFileStorage(ILogger<StubFileStorage> logger) : IFileStor
 }
 public sealed class StubEmailSendingService(ILogger<StubEmailSendingService> logger) : IEmailSendingService
 {
-    public Task SendLotCreatedAsync(AuctionLotId bookId, CancellationToken ct = default)
+    public Task SendLotCreatedAsync(AuctionLotId lotId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        logger.LogInformation("Notification stub: book {AuctionLotId} created", bookId.Value);
+        logger.LogInformation("Notification stub: lot {AuctionLotId} created", lotId.Value);
         return Task.CompletedTask;
     }
 }

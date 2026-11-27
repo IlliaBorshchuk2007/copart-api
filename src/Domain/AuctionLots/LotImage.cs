@@ -9,10 +9,10 @@ public sealed class LotImage
 
     private LotImage() { }
 
-    public static LotImage New(string originalName, AuctionLotId bookId) => new()
+    public static LotImage New(string originalName, AuctionLotId lotId) => new()
     {
         Id = LotImageId.New(),
         OriginalName = originalName,
-        AuctionLotId = bookId
+        AuctionLotId = lotId
     };
 }
