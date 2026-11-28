@@ -1,12 +1,14 @@
+using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
-
 namespace Application;
-
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        // Command handlers and validation will be registered in stage 3.
+        services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         return services;
     }
 }
