@@ -17,7 +17,10 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
             problem = new ProblemDetails { Status=500,Title="An unexpected error occurred." };
         }
         context.Response.StatusCode = problem.Status!.Value;
-        await context.Response.WriteAsJsonAsync(problem,options: null,contentType: "application/problem+json",cancellationToken:ct);
+        if (problem is ValidationProblemDetails validationProblem)
+            await context.Response.WriteAsJsonAsync(validationProblem, options: null, contentType: "application/problem+json", cancellationToken: ct);
+        else
+            await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json", cancellationToken: ct);
         return true;
     }
 }
