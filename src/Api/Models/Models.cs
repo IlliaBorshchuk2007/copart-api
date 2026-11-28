@@ -8,14 +8,14 @@ public sealed record VehicleAttributesDto(string? Make, string? Model, int? Year
     public VehicleAttributes ToDomainModel() => VehicleAttributes.New(Make,Model,Year,Mileage);
     public static VehicleAttributesDto FromDomainModel(VehicleAttributes value) => new(value.Make,value.Model,value.Year,value.Mileage);
 }
-public sealed record CreateCategoryRequest([property: Required] string Name);
-public sealed record LotRequest([property: Required] string Title, [property: Required] string Description,
-    [property: Required] Guid[] CategoryIds, VehicleAttributesDto? Attributes)
+public sealed record CreateCategoryRequest([Required] string Name);
+public sealed record LotRequest([Required] string Title, [Required] string Description,
+    [Required] Guid[] CategoryIds, VehicleAttributesDto? Attributes)
 {
     public LotDetails ToCommandDetails() => new(Title,Description,CategoryIds,Attributes?.ToDomainModel() ?? VehicleAttributes.Empty());
 }
-public sealed record UpdateLotRequest(Guid Id, [property: Required] string Title, [property: Required] string Description,
-    [property: Required] Guid[] CategoryIds, VehicleAttributesDto? Attributes)
+public sealed record UpdateLotRequest(Guid Id, [Required] string Title, [Required] string Description,
+    [Required] Guid[] CategoryIds, VehicleAttributesDto? Attributes)
 {
     public UpdateAuctionLot ToCommand() => new(Id,new(Title,Description,CategoryIds,Attributes?.ToDomainModel() ?? VehicleAttributes.Empty()));
 }
@@ -40,4 +40,5 @@ public sealed record ImageResponse(Guid Id, Guid LotId, string OriginalName)
 {
     public static ImageResponse FromDomainModel(LotImage image) => new(image.Id.Value,image.AuctionLotId.Value,image.OriginalName);
 }
-public sealed record UploadImageRequest([property: Required] IFormFile File);
+public sealed record UploadImageRequest([Required] IFormFile File);
+
