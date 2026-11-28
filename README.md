@@ -5,16 +5,15 @@
 
 ## Стан реалізації
 
-Реалізовано **етапи 1–2: каркас, Domain, Infrastructure та БД**. API запускається,
-автоматично застосовує міграції PostgreSQL, але бізнес-ендпоїнтів поки немає,
-тому запити повертають 404.
+Реалізовано **етапи 1–3: Domain, Infrastructure, Application та API**.
+API автоматично застосовує міграції PostgreSQL й обслуговує категорії та лоти Copart.
 Тестові проєкти поки є каркасом, тестових сценаріїв немає.
 
 Наступні етапи виконуються лише після окремої команди:
 
 1. Каркас і Domain: реалізовано.
 2. Infrastructure, контракти Application, EF Core, міграції та PostgreSQL: реалізовано.
-3. Команди, валідація, транзакції, контролери, DTO, OpenAPI UI, CORS.
+3. Команди, валідація, транзакції, контролери, DTO, OpenAPI UI, CORS: реалізовано.
 4. Інтеграційні тести з Testcontainers та фінальне оформлення.
 
 ## Тема й мапінг ролей
@@ -39,8 +38,8 @@
 а новий лот має `UpdatedAt = null`.
 
 Унікальність `Title`/`Name`, FK, каскади та JSONB налаштовані в етапі 2.
-Перевірка довжин, обов'язкових значень і порожніх Guid через FluentValidation
-буде додана в етапі 3. Наразі фабрики очікують коректні вхідні дані.
+Перевірка довжин, обов'язкових значень і порожніх Guid реалізована через FluentValidation.
+Domain-фабрики очікують уже перевірені вхідні дані.
 
 ## Структура й залежності
 
@@ -74,9 +73,9 @@ docker compose up -d --wait postgres
 dotnet run --project src/Api -- --urls http://localhost:5080
 ```
 
-Зараз на `http://localhost:5080` працює лише хост ASP.NET Core. Контролери з
-маршрутами `/vehicle-categories`, `/lots` і `/lots/{id}/images` з'являться в етапі 3.
-OpenAPI UI буде доступний лише в Development.
+API доступний на `http://localhost:5080`. У Development відкрийте
+`http://localhost:5080/scalar/v1`; OpenAPI JSON: `/openapi/v1.json`.
+У Production обидва маршрути документації вимкнені. Кореневий `/` не має сторінки.
 
 ## Локальний PostgreSQL
 
@@ -108,8 +107,8 @@ docker compose down
 ## План бібліотек і тестів
 
 Уже додані LanguageExt.Core, Npgsql EF Core та EFCore.NamingConventions.
-На наступних етапах будуть додані MediatR **12.x**, FluentValidation,
-OpenAPI з UI, xUnit,
+На етапі 3 додані MediatR **12.5.0**, FluentValidation і OpenAPI зі Scalar.
+На етапі 4 будуть додані xUnit,
 Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql та Shouldly.
 
 В етапі 4 інтеграційні тести запускатимуть власний PostgreSQL-контейнер;
@@ -133,8 +132,7 @@ DateTime з Kind.Local конвертується в UTC, Unspecified інтер
 
 Репозиторії відстежують зміни; query-сервіси використовують AsNoTracking.
 Одиночні пошуки повертають Option. `IUnitOfWork` зберігає зміни та відкриває
-транзакцію; commit/rollback залежно від Either буде реалізовано в обробнику
-оновлення на етапі 3. Помилки AuctionLot/VehicleCategory визначено в Application.
+транзакцію; обробник оновлення робить commit на Right, rollback на Left або виняток. Помилки AuctionLot/VehicleCategory визначено в Application.
 
 `StubFileStorage` читає потік і відкидає байти; `StubEmailSendingService`
 лише записує подію в лог. Це навмисні заглушки, не реальне сховище чи пошта.
@@ -154,7 +152,7 @@ dotnet ef database update --project src/Infrastructure
 
 Окремий репозиторій цього проєкту знаходиться в `library-final`.
 Коміти мають Conventional Commits англійською; перед кожним виконується збірка.
-Історія не переписується. Публікація етапу потребує доступної авторизації GitHub.
+Історія не переписується. Публічний репозиторій: https://github.com/IlliaBorshchuk2007/copart-api .
 Реальні паролі й токени не зберігати в репозиторії; `.env` та локальні
 `appsettings.*.Local.json` виключені з Git.
 
@@ -176,4 +174,69 @@ dotnet ef database update --project src/Infrastructure
 
 Назву локальної папки `library-final`, dev-БД, користувача та Docker volume
 залишено для сумісності з уже створеним оточенням; тема коду й solution — Copart.
-Етапи 3–4 ще не виконані.
+Етап 3 реалізовано; етап 4 ще не виконувався.
+
+## API: етап 3
+
+| Метод | Маршрут | Результат |
+| --- | --- | --- |
+| POST | `/vehicle-categories` | Створення категорії, 201 |
+| GET | `/vehicle-categories/{id}` | Категорія, 200 або 404 |
+| GET | `/lots` | Список лотів із повними категоріями, 200 |
+| POST | `/lots` | Створення лота та виклик сповіщення, 201 |
+| PUT | `/lots` | Оновлення даних і пересинхронізація категорій, 200 |
+| DELETE | `/lots/{id}` | Видалення з каскадами, 204 |
+| POST | `/lots/{id}/images` | Multipart-фото (поле `File`), 201 |
+
+Відповіді створення/оновлення лота містять `categoryIds`; список містить
+`categories` з Id, назвою й датою створення. Domain-моделі не серіалізуються напряму.
+
+Приклад створення категорії:
+
+```json
+{ "name": "SUV" }
+```
+
+Візьміть її `id` з відповіді та створіть лот:
+
+```json
+{
+  "title": "2021 Toyota RAV4 - lot 123456",
+  "description": "Front damage, repairable vehicle",
+  "categoryIds": ["вставте-реальний-id-категорії"],
+  "attributes": { "make": "Toyota", "model": "RAV4", "year": 2021, "mileage": 52000 }
+}
+```
+
+Для PUT додайте `id` лота до такого самого об'єкта. `attributes` можна пропустити
+або передати null: буде створено порожній value object. Для фото:
+
+```powershell
+curl.exe -X POST "http://localhost:5080/lots/LOT_ID/images" -F "File=@car.png"
+```
+
+Фото: непорожній файл до 10 MiB, розширення jpg/jpeg/png/webp/gif; шлях сховища
+`{lotId}/{imageId}{extension}`. Перевірка розширення не є перевіркою вмісту зображення.
+Поточне сховище є заглушкою: дані файлу відкидаються, шлях записується в лог,
+а metadata зображення зберігається в БД. Заглушка сповіщення також лише логує подію.
+Сповіщення викликається після збереження лота; при майбутній заміні на зовнішню
+пошту збій доставки не відкочує вже створений лот (для надійної доставки потрібен outbox).
+
+Правила: Name обов'язкове, до 255; Title 3–255; Description 3–500;
+список categoryIds непорожній, кожен Guid не Empty. Унікальні Name/Title перевіряються
+обробниками й індексами БД. Команди повертають Either, одиночні пошуки — Option.
+Кожна команда має валідатор, який запускає MediatR pipeline.
+
+HTTP: 400 з ValidationProblemDetails та `errors` для валідації/некоректного JSON;
+409 для дублікатів; 404 для невідомого лота або категорій (`missingCategoryIds`);
+500 для непередбаченої помилки без stack trace у відповіді. Деталі винятків — у логах.
+
+Typed settings `Api:AllowedOrigins` визначають CORS. Development дозволяє
+`http://localhost:3000` і `http://localhost:5173`; інші середовища за замовчуванням
+не дозволяють cross-origin запити. Перевизначення: `Api__AllowedOrigins__0`.
+
+Етап 3 перевірено HTTP-запитами на окремій тимчасовій PostgreSQL-БД:
+успішні операції, 400/404/409, незмінність лота при невідомій категорії,
+пересинхронізація зв'язків, каскади, multipart, логи сповіщення й файлового шляху,
+CORS та доступність документації лише в Development. Тимчасову БД видалено.
+Це перевірка реалізації; набір xUnit/Testcontainers належить до етапу 4.
