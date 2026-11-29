@@ -14,7 +14,7 @@ API автоматично застосовує міграції PostgreSQL й �
 1. Каркас і Domain: реалізовано.
 2. Infrastructure, контракти Application, EF Core, міграції та PostgreSQL: реалізовано.
 3. Команди, валідація, транзакції, контролери, DTO, OpenAPI UI, CORS: реалізовано.
-4. Інтеграційні тести з Testcontainers та фінальне оформлення.
+4. Інтеграційні тести з Testcontainers та фінальне оформлення: реалізовано.
 
 ## Тема й мапінг ролей
 
@@ -108,17 +108,18 @@ docker compose down
 
 Уже додані LanguageExt.Core, Npgsql EF Core та EFCore.NamingConventions.
 На етапі 3 додані MediatR **12.5.0**, FluentValidation і OpenAPI зі Scalar.
-На етапі 4 будуть додані xUnit,
-Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql та Shouldly.
+На етапі 4 додані xUnit, Microsoft.AspNetCore.Mvc.Testing,
+Testcontainers.PostgreSql та Shouldly.
 
-В етапі 4 інтеграційні тести запускатимуть власний PostgreSQL-контейнер;
-локальна БД з Compose їм не потрібна. Команда після реалізації тестів:
+Інтеграційні тести запускають власний PostgreSQL-контейнер через Testcontainers;
+локальна БД з Compose їм не потрібна. Потрібен запущений Docker:
 
 ```powershell
 dotnet test Copart.sln -m:1
 ```
 
-До етапу 4 ця команда не підтверджує поведінку API, оскільки тестів ще немає.
+На чистій машині достатньо .NET SDK 10 і Docker: контейнер створюється й
+видаляється автоматично. У проєкті перевірено 9 успішних інтеграційних тестів.
 
 ## Persistence: етап 2
 
@@ -174,7 +175,7 @@ dotnet ef database update --project src/Infrastructure
 
 Назву локальної папки `library-final`, dev-БД, користувача та Docker volume
 залишено для сумісності з уже створеним оточенням; тема коду й solution — Copart.
-Етап 3 реалізовано; етап 4 ще не виконувався.
+Етапи 3–4 реалізовано.
 
 ## API: етап 3
 
@@ -240,3 +241,19 @@ Typed settings `Api:AllowedOrigins` визначають CORS. Development до�
 пересинхронізація зв'язків, каскади, multipart, логи сповіщення й файлового шляху,
 CORS та доступність документації лише в Development. Тимчасову БД видалено.
 Це перевірка реалізації; набір xUnit/Testcontainers належить до етапу 4.
+
+## Тести: етап 4
+
+`Tests.Common` містить `CopartWebApplicationFactory<Program>`: він запускає
+PostgreSQL 17 у Testcontainers, підміняє сповіщення на in-memory double та
+застосовує реальні EF Core міграції. Базовий клас дає HttpClient і CopartDbContext,
+а перед кожним тестом очищує дані. `Tests.Data` має фабрики лотів і категорій.
+
+Тести перевіряють створення, дублювання, валідацію й читання категорій; список,
+створення, оновлення й видалення лотів; невідомі категорії; пересинхронізацію
+зв'язків і rollback; каскадне видалення; завантаження зображення та 404 для
+невідомого лота. Тест створення лота також перевіряє виклик test double сповіщення.
+
+Перед публікацією перевірено `dotnet build Copart.sln` і `dotnet test`:
+0 failed, 9 passed. Пошук шаблонів GitHub-токенів, AWS ключів і private keys
+у відстежуваних файлах не знайшов секретів.
