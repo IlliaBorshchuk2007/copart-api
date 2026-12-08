@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copart Demo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">COPART AUCTION</p>
+      <h1>Автомобільні лоти</h1>
+      <p class="subtitle">Легка демонстрація роботи твого .NET Web API</p>
+    </div>
+    <a class="swagger-link" href="/swagger" target="_blank">Відкрити Swagger</a>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="Статистика">
+      <div><span id="lot-count">0</span><small>лотів у системі</small></div>
+      <div><span id="category-count">0</span><small>категорій у демо</small></div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel form-panel">
+        <h2>Додати категорію</h2>
+        <form id="category-form">
+          <label>Назва категорії
+            <input id="category-name" required maxlength="100" placeholder="Наприклад, Sedan">
+          </label>
+          <button type="submit">Створити категорію</button>
+        </form>
+
+        <h2>Додати автомобільний лот</h2>
+        <form id="lot-form">
+          <label>Назва лота
+            <input id="title" required maxlength="200" placeholder="2021 Honda Civic">
+          </label>
+          <label>Опис
+            <textarea id="description" required maxlength="2000" placeholder="Короткий опис автомобіля"></textarea>
+          </label>
+          <div class="form-grid">
+            <label>Марка<input id="make" placeholder="Honda"></label>
+            <label>Модель<input id="model" placeholder="Civic"></label>
+            <label>Рік<input id="year" type="number" min="1886" max="2100" placeholder="2021"></label>
+            <label>Пробіг, км<input id="mileage" type="number" min="0" placeholder="45000"></label>
+          </div>
+          <label>Категорія
+            <select id="category-id" required>
+              <option value="">Спочатку створи або обери категорію</option>
+            </select>
+          </label>
+          <button type="submit">Додати лот</button>
+        </form>
+      </div>
+
+      <section class="lots-area">
+        <div class="section-title"><div><p class="eyebrow">КАТАЛОГ</p><h2>Доступні лоти</h2></div><button id="refresh" class="secondary">Оновити</button></div>
+        <p id="message" class="message" role="status"></p>
+        <div id="lots" class="lots" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+  <template id="lot-template">
+    <article class="lot-card">
+      <div class="lot-top"><span class="year"></span><button class="delete" title="Видалити лот">Видалити</button></div>
+      <h3></h3><p class="description"></p>
+      <dl><div><dt>Марка</dt><dd class="make"></dd></div><div><dt>Модель</dt><dd class="model"></dd></div><div><dt>Пробіг</dt><dd class="mileage"></dd></div><div><dt>Категорія</dt><dd class="category"></dd></div></dl>
+    </article>
+  </template>
+  <script src="/app.js"></script>
+</body>
+</html>

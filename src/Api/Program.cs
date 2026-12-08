@@ -13,6 +13,8 @@ var app = builder.Build();
 await app.Services.ApplyDatabaseMigrationsAsync();
 app.UseExceptionHandler();
 app.UseCors("Client");
+app.UseDefaultFiles();
+app.UseStaticFiles();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
