@@ -22,11 +22,49 @@ namespace Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.AuctionLots.AuctionBid", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("AuctionLotId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("auction_lot_id");
+
+                    b.Property<string>("BidderName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("bidder_name");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_auction_bids");
+
+                    b.HasIndex("AuctionLotId", "Amount")
+                        .HasDatabaseName("ix_auction_bids_auction_lot_id_amount");
+
+                    b.ToTable("auction_bids", (string)null);
+                });
+
             modelBuilder.Entity("Domain.AuctionLots.AuctionLot", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTime>("AuctionEndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("auction_ends_at");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -37,6 +75,11 @@ namespace Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("description");
+
+                    b.Property<decimal>("StartingPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("starting_price");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -127,6 +170,16 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("vehicle_categories", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.AuctionLots.AuctionBid", b =>
+                {
+                    b.HasOne("Domain.AuctionLots.AuctionLot", null)
+                        .WithMany("Bids")
+                        .HasForeignKey("AuctionLotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_auction_bids_auction_lots_auction_lot_id");
+                });
+
             modelBuilder.Entity("Domain.AuctionLots.AuctionLot", b =>
                 {
                     b.OwnsOne("Domain.AuctionLots.VehicleAttributes", "Attributes", b1 =>
@@ -193,6 +246,8 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.AuctionLots.AuctionLot", b =>
                 {
+                    b.Navigation("Bids");
+
                     b.Navigation("Categories");
 
                     b.Navigation("Images");

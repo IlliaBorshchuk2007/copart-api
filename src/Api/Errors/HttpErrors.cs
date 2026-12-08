@@ -15,6 +15,8 @@ public static class HttpErrors
         AuctionLotError.AlreadyExists => Problem(409,"Lot title already exists."),
         AuctionLotError.NotFound => Problem(404,"Auction lot not found."),
         AuctionLotError.GroupsNotFound missing => MissingGroups(missing),
+        AuctionLotError.AuctionClosed => Problem(409,"Auction is closed."),
+        AuctionLotError.BidTooLow low => Problem(409,$"Bid must be greater than {low.CurrentPrice}.") ,
         AuctionLotError.Unhandled failure => Unhandled(failure.Exception,logger),
         _ => Problem(500,"Unexpected error.")
     };

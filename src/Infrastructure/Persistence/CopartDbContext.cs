@@ -8,6 +8,7 @@ public sealed class CopartDbContext(DbContextOptions<CopartDbContext> options) :
     public DbSet<VehicleCategory> VehicleCategories => Set<VehicleCategory>();
     public DbSet<LotCategory> LotCategories => Set<LotCategory>();
     public DbSet<LotImage> LotImages => Set<LotImage>();
+    public DbSet<AuctionBid> AuctionBids => Set<AuctionBid>();
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
         builder.Properties<AuctionLotId>().HaveConversion<AuctionLotIdConverter>();

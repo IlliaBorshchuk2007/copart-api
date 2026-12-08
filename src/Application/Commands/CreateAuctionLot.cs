@@ -22,7 +22,7 @@ public sealed class CreateAuctionLotHandler(IAuctionLotRepository lots, IVehicle
         {
             var checkedDetails = await LotChecks.ValidateReferences(request.Details, None, lots, categories, ct);
             return await checkedDetails.Match(async details => {
-                var lot = AuctionLot.New(details.Title, details.Description, details.Attributes);
+                var lot = AuctionLot.New(details.Title, details.Description, details.Attributes, details.StartingPrice);
                 lot.SyncCategories(details.CategoryIds.Select(id => new VehicleCategoryId(id)));
                 lots.Add(lot);
                 await unit.SaveChangesAsync(ct);

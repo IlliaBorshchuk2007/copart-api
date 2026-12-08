@@ -10,9 +10,9 @@ public sealed record VehicleAttributesDto(string? Make, string? Model, int? Year
 }
 public sealed record CreateCategoryRequest([Required] string Name);
 public sealed record LotRequest([Required] string Title, [Required] string Description,
-    [Required] Guid[] CategoryIds, VehicleAttributesDto? Attributes)
+    [Required] Guid[] CategoryIds, VehicleAttributesDto? Attributes, decimal StartingPrice = 1000m)
 {
-    public LotDetails ToCommandDetails() => new(Title,Description,CategoryIds,Attributes?.ToDomainModel() ?? VehicleAttributes.Empty());
+    public LotDetails ToCommandDetails() => new(Title,Description,CategoryIds,Attributes?.ToDomainModel() ?? VehicleAttributes.Empty(),StartingPrice);
 }
 public sealed record UpdateLotRequest(Guid Id, [Required] string Title, [Required] string Description,
     [Required] Guid[] CategoryIds, VehicleAttributesDto? Attributes)
@@ -24,17 +24,24 @@ public sealed record CategoryResponse(Guid Id, string Name, DateTime CreatedAt)
     public static CategoryResponse FromDomainModel(VehicleCategory category) => new(category.Id.Value,category.Name,category.CreatedAt);
 }
 public sealed record LotResponse(Guid Id, string Title, string Description, DateTime CreatedAt, DateTime? UpdatedAt,
-    VehicleAttributesDto Attributes, Guid[] CategoryIds)
+    VehicleAttributesDto Attributes, Guid[] CategoryIds, decimal StartingPrice, decimal CurrentPrice, DateTime AuctionEndsAt, string Status, AuctionBidResponse[] Bids)
 {
     public static LotResponse FromDomainModel(AuctionLot lot) => new(lot.Id.Value,lot.Title,lot.Description,
-        lot.CreatedAt,lot.UpdatedAt,VehicleAttributesDto.FromDomainModel(lot.Attributes),lot.Categories.Select(x => x.VehicleCategoryId.Value).ToArray());
+        lot.CreatedAt,lot.UpdatedAt,VehicleAttributesDto.FromDomainModel(lot.Attributes),lot.Categories.Select(x => x.VehicleCategoryId.Value).ToArray(),
+        lot.StartingPrice,lot.CurrentPrice,lot.AuctionEndsAt,lot.Status.ToString(),lot.Bids.OrderByDescending(x => x.Amount).Select(AuctionBidResponse.FromDomainModel).ToArray());
 }
 public sealed record LotListResponse(Guid Id, string Title, string Description, DateTime CreatedAt, DateTime? UpdatedAt,
-    VehicleAttributesDto Attributes, CategoryResponse[] Categories)
+    VehicleAttributesDto Attributes, CategoryResponse[] Categories, decimal StartingPrice, decimal CurrentPrice, DateTime AuctionEndsAt, string Status, AuctionBidResponse[] Bids)
 {
     public static LotListResponse FromDomainModel(AuctionLot lot) => new(lot.Id.Value,lot.Title,lot.Description,
         lot.CreatedAt,lot.UpdatedAt,VehicleAttributesDto.FromDomainModel(lot.Attributes),
-        lot.Categories.Select(x => CategoryResponse.FromDomainModel(x.VehicleCategory)).ToArray());
+        lot.Categories.Select(x => CategoryResponse.FromDomainModel(x.VehicleCategory)).ToArray(),lot.StartingPrice,lot.CurrentPrice,
+        lot.AuctionEndsAt,lot.Status.ToString(),lot.Bids.OrderByDescending(x => x.Amount).Select(AuctionBidResponse.FromDomainModel).ToArray());
+}
+public sealed record AuctionBidRequest([Required] string BidderName, decimal Amount);
+public sealed record AuctionBidResponse(Guid Id, string BidderName, decimal Amount, DateTime CreatedAt)
+{
+    public static AuctionBidResponse FromDomainModel(AuctionBid bid) => new(bid.Id,bid.BidderName,bid.Amount,bid.CreatedAt);
 }
 public sealed record ImageResponse(Guid Id, Guid LotId, string OriginalName)
 {

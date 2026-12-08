@@ -8,7 +8,7 @@ using MediatR;
 using static LanguageExt.Prelude;
 namespace Application.Commands;
 
-public sealed record LotDetails(string Title, string Description, IReadOnlyCollection<Guid> CategoryIds, VehicleAttributes Attributes);
+public sealed record LotDetails(string Title, string Description, IReadOnlyCollection<Guid> CategoryIds, VehicleAttributes Attributes, decimal StartingPrice = 1000m);
 public sealed class LotDetailsValidator : AbstractValidator<LotDetails>
 {
     public LotDetailsValidator()
@@ -16,6 +16,7 @@ public sealed class LotDetailsValidator : AbstractValidator<LotDetails>
         RuleFor(x => x.Title).NotEmpty().Length(3,255);
         RuleFor(x => x.Description).NotEmpty().Length(3,500);
         RuleFor(x => x.CategoryIds).NotEmpty();
+        RuleFor(x => x.StartingPrice).GreaterThan(0);
         RuleForEach(x => x.CategoryIds).NotEmpty();
         RuleFor(x => x.Attributes).NotNull();
     }

@@ -13,7 +13,9 @@
       <h1>Автомобільні лоти</h1>
       <p class="subtitle">Легка демонстрація роботи твого .NET Web API</p>
     </div>
-    <a class="swagger-link" href="/swagger" target="_blank">Відкрити Swagger</a>
+    <div class="header-actions"><label class="role-label">Режим
+      <select id="role-select"><option value="buyer">Учасник аукціону</option><option value="admin">Адміністратор</option></select>
+    </label><a class="swagger-link" href="/swagger" target="_blank">Swagger</a></div>
   </header>
 
   <main>
@@ -23,7 +25,7 @@
     </section>
 
     <section class="workspace">
-      <div class="panel form-panel">
+      <div class="panel form-panel admin-only">
         <h2>Додати категорію</h2>
         <form id="category-form">
           <label>Назва категорії
@@ -46,6 +48,7 @@
             <label>Рік<input id="year" type="number" min="1886" max="2100" placeholder="2021"></label>
             <label>Пробіг, км<input id="mileage" type="number" min="0" placeholder="45000"></label>
           </div>
+          <label>Стартова ціна, $<input id="starting-price" type="number" min="1" step="100" value="1000" required></label>
           <label>Категорія
             <select id="category-id" required>
               <option value="">Спочатку створи або обери категорію</option>
@@ -64,9 +67,11 @@
   </main>
   <template id="lot-template">
     <article class="lot-card">
-      <div class="lot-top"><span class="year"></span><button class="delete" title="Видалити лот">Видалити</button></div>
+      <div class="lot-top"><span class="status"></span><button class="delete admin-only" title="Видалити лот">Видалити</button></div>
       <h3></h3><p class="description"></p>
-      <dl><div><dt>Марка</dt><dd class="make"></dd></div><div><dt>Модель</dt><dd class="model"></dd></div><div><dt>Пробіг</dt><dd class="mileage"></dd></div><div><dt>Категорія</dt><dd class="category"></dd></div></dl>
+      <dl><div><dt>Поточна ціна</dt><dd class="price"></dd></div><div><dt>До завершення</dt><dd class="timer"></dd></div><div><dt>Марка</dt><dd class="make"></dd></div><div><dt>Модель</dt><dd class="model"></dd></div><div><dt>Пробіг</dt><dd class="mileage"></dd></div><div><dt>Категорія</dt><dd class="category"></dd></div></dl>
+      <div class="bid-history admin-only"><strong>Ставки</strong><ul class="bids"></ul></div>
+      <form class="bid-form buyer-only"><input class="bidder" maxlength="80" required placeholder="Ваше ім'я"><input class="bid-amount" type="number" min="1" step="100" required placeholder="Сума, $"><button type="submit">Зробити ставку</button></form>
     </article>
   </template>
   <script src="/app.js"></script>

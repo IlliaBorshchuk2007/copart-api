@@ -20,6 +20,10 @@ public sealed class LotsController(ISender sender, IAuctionLotQueries queries, I
     public async Task<IActionResult> Update(UpdateLotRequest request, CancellationToken ct) =>
         (await sender.Send(request.ToCommand(),ct)).Match<IActionResult>(
             lot => Ok(LotResponse.FromDomainModel(lot)), error => error.ToHttp(logger));
+    [HttpPost("{id}/bids")]
+    public async Task<IActionResult> PlaceBid(Guid id, AuctionBidRequest request, CancellationToken ct) =>
+        (await sender.Send(new PlaceAuctionBid(id, request.BidderName, request.Amount), ct)).Match<IActionResult>(
+            bid => StatusCode(201, AuctionBidResponse.FromDomainModel(bid)), error => error.ToHttp(logger));
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct) =>
         (await sender.Send(new DeleteAuctionLot(id),ct)).Match<IActionResult>(_ => NoContent(),error => error.ToHttp(logger));
