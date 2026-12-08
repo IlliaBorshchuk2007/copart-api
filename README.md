@@ -74,7 +74,8 @@ dotnet run --project src/Api -- --urls http://localhost:5080
 ```
 
 API доступний на `http://localhost:5080`. У Development відкрийте
-`http://localhost:5080/scalar/v1`; OpenAPI JSON: `/openapi/v1.json`.
+`http://localhost:5080/swagger` для класичного Swagger UI або
+`http://localhost:5080/scalar/v1` для Scalar; OpenAPI JSON: `/openapi/v1.json`.
 У Production обидва маршрути документації вимкнені. Кореневий `/` не має сторінки.
 
 ## Локальний PostgreSQL

@@ -16,6 +16,11 @@ app.UseCors("Client");
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Copart API v1");
+        options.RoutePrefix = "swagger";
+    });
     app.MapScalarApiReference();
 }
 app.MapControllers();
