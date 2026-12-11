@@ -39,6 +39,11 @@ public sealed record LotListResponse(Guid Id, string Title, string Description, 
         lot.AuctionEndsAt,lot.Status.ToString(),lot.Bids.OrderByDescending(x => x.Amount).Select(AuctionBidResponse.FromDomainModel).ToArray());
 }
 public sealed record AuctionBidRequest([Required] string BidderName, decimal Amount);
+public sealed record WatchlistRequest([Required] string MemberName);
+public sealed record BuyNowRequest([Required] string BuyerName, decimal Amount);
+public sealed record LotSearchQuery(string? Search, string? Make, string? Model, int? YearFrom, int? YearTo,
+    decimal? PriceFrom, decimal? PriceTo, Guid? CategoryId, string? Status, string? SortBy = "endingSoon");
+public sealed record AuctionFeeQuote(decimal VehiclePrice, decimal AuctionFee, decimal EstimatedDelivery, decimal Total);
 public sealed record AuctionBidResponse(Guid Id, string BidderName, decimal Amount, DateTime CreatedAt)
 {
     public static AuctionBidResponse FromDomainModel(AuctionBid bid) => new(bid.Id,bid.BidderName,bid.Amount,bid.CreatedAt);

@@ -144,6 +144,39 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("lot_images", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.AuctionLots.WatchlistEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuctionLotId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("auction_lot_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("MemberName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("member_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_watchlist_entries");
+
+                    b.HasIndex("AuctionLotId")
+                        .HasDatabaseName("ix_watchlist_entries_auction_lot_id");
+
+                    b.HasIndex("MemberName", "AuctionLotId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_watchlist_entries_member_name_auction_lot_id");
+
+                    b.ToTable("watchlist_entries", (string)null);
+                });
+
             modelBuilder.Entity("Domain.VehicleCategories.VehicleCategory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -240,6 +273,18 @@ namespace Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_lot_images_auction_lots_auction_lot_id");
+
+                    b.Navigation("AuctionLot");
+                });
+
+            modelBuilder.Entity("Domain.AuctionLots.WatchlistEntry", b =>
+                {
+                    b.HasOne("Domain.AuctionLots.AuctionLot", "AuctionLot")
+                        .WithMany()
+                        .HasForeignKey("AuctionLotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_watchlist_entries_auction_lots_auction_lot_id");
 
                     b.Navigation("AuctionLot");
                 });

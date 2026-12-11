@@ -70,4 +70,12 @@ public sealed class AuctionLot
         _bids.Add(bid);
         return bid;
     }
+
+    public AuctionBid BuyNow(string buyerName, decimal amount)
+    {
+        var bid = PlaceBid(buyerName, amount);
+        AuctionEndsAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
+        return bid;
+    }
 }
