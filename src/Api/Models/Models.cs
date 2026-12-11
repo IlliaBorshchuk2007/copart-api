@@ -3,10 +3,12 @@ using Application.Commands;
 using Domain.AuctionLots;
 using Domain.VehicleCategories;
 namespace Api.Models;
-public sealed record VehicleAttributesDto(string? Make, string? Model, int? Year, int? Mileage)
+public sealed record VehicleAttributesDto(string? Make, string? Model, int? Year, int? Mileage, string? Vin = null,
+    string? PrimaryDamage = null, string? Location = null, bool IsRunAndDrive = false, decimal? EstimatedRepairCost = null)
 {
-    public VehicleAttributes ToDomainModel() => VehicleAttributes.New(Make,Model,Year,Mileage);
-    public static VehicleAttributesDto FromDomainModel(VehicleAttributes value) => new(value.Make,value.Model,value.Year,value.Mileage);
+    public VehicleAttributes ToDomainModel() => VehicleAttributes.New(Make,Model,Year,Mileage,Vin,PrimaryDamage,Location,IsRunAndDrive,EstimatedRepairCost);
+    public static VehicleAttributesDto FromDomainModel(VehicleAttributes value) => new(value.Make,value.Model,value.Year,value.Mileage,
+        value.Vin,value.PrimaryDamage,value.Location,value.IsRunAndDrive,value.EstimatedRepairCost);
 }
 public sealed record CreateCategoryRequest([Required] string Name);
 public sealed record LotRequest([Required] string Title, [Required] string Description,
